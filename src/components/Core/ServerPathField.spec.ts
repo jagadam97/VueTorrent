@@ -49,6 +49,7 @@ describe('ServerPathField.vue', () => {
     setActivePinia(createPinia())
     useAppStore().version = '5.0.0'
     getDirectoryContent.mockReset()
+    getDirectoryContent.mockResolvedValue([])
     vi.useFakeTimers()
     // jsdom has no ResizeObserver/visualViewport, which VOverlay/VMenu needs to position the dropdown.
     vi.stubGlobal(

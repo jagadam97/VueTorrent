@@ -119,13 +119,17 @@ describe('composables/useServerDirectoryFetcher', () => {
   })
 
   test('surfaces "unknown" when the request throws', async () => {
-    getDirectoryContent.mockRejectedValueOnce(new Error('network error'))
+    const networkError = new Error('network error')
+    getDirectoryContent.mockRejectedValueOnce(networkError)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     const { load, entries, error } = useServerDirectoryFetcher(PathSelectionMode.DIRECTORY)
     await load('/home/')
 
     expect(entries.value).toEqual([])
     expect(error.value).toBe('unknown')
+    expect(warn).toHaveBeenCalledWith('Failed to fetch directory content:', networkError)
+    warn.mockRestore()
   })
 
   test('surfaces "unsupported-version" without querying the server when not on qBittorrent v5', async () => {
